@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីកត់ចំណងដៃអាពាហ៍ពិពាហ៍</title>
+  <link href="https://fonts.googleapis.com/css2?family=Koulen&family=Moul&family=Moulpali&family=Siemreap&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --primary: #8b1e3f;
+      --primary-dark: #63132b;
+      --gold: #d4af37;
+      --gold-light: #f6e7b4;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --text: #2c2320;
+      --muted: #6e625d;
+      --border: #e5d8c8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Siemreap', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    h1, h2, h3, .moul { font-family: 'Moul', serif; font-weight: normal; }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 24px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .app-title { margin: 0; font-size: 20px; color: var(--gold-light); }
+    .tab-nav { display: flex; gap: 8px; }
+    .tab-btn {
+      font-family: 'Siemreap', sans-serif;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(246,231,180,0.4);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--gold); color: #2c1500; font-weight: bold; }
+
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .cloud-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid #1d5b96;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cloud-status { font-size: 13.5px; font-weight: bold; color: #1d5b96; }
+    .cloud-status.connected { color: #1f7a4d; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: 12px; padding: 14px 18px; }
+    .stat-card .label { font-size: 13px; color: var(--muted); }
+    .stat-card .value { font-size: 22px; font-weight: bold; color: var(--primary); margin-top: 4px; }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .quick-box { background: linear-gradient(135deg, #fffaf0, #fdf2f5); border: 2px solid var(--gold); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .quick-input-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-input { flex: 1; min-width: 260px; padding: 12px 14px; font-size: 16px; font-family: 'Siemreap', sans-serif; border: 2px solid var(--primary); border-radius: 10px; outline: none; }
+    .quick-input:focus { box-shadow: 0 0 0 3px rgba(139,30,63,0.18); }
+
+    .quick-preview {
+      font-size: 13px; color: #5a4842; margin-top: 8px; min-height: 22px;
+      background: rgba(255,255,255,0.75); padding: 4px 10px; border-radius: 6px; border: 1px dashed var(--gold);
+    }
+    .suggest-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+    .suggest-chip {
+      font-family: 'Siemreap', sans-serif; background: #fff; border: 1px solid var(--gold);
+      color: var(--primary-dark); border-radius: 20px; padding: 4px 12px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+    }
+    .suggest-chip:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: bold; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 8px 10px; font-family: 'Siemreap', sans-serif; font-size: 14px;
+      border: 1px solid #d5c6b3; border-radius: 8px; background: #fff;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .btn { font-family: 'Siemreap', sans-serif; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--gold); color: #2b1800; font-weight: bold; }
+    .btn-success { background: #1f7a4d; color: #fff; }
+    .btn-info { background: #1d5b96; color: #fff; }
+    .btn-purple { background: #5e35b1; color: #fff; }
+    .btn-teal { background: #00796b; color: #fff; }
+    .btn-dark { background: #3b3532; color: #fff; }
+    .btn-danger { background: #b42318; color: #fff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Table Styling */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(99, 19, 43, 0.08);
+      background: #fff;
+    }
+    #gift-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      word-wrap: break-word;
+      font-family: 'Siemreap', sans-serif;
+    }
+    #gift-table thead th {
+      font-family: 'Moul', serif;
+      font-weight: normal;
+      font-size: 11.5px;
+      line-height: 1.75;
+      letter-spacing: 0.2px;
+      color: #fff6d6;
+      background: linear-gradient(180deg, #8b1e3f 0%, #5c0f24 100%);
+      border: 1px solid #d4af37;
+      border-bottom: 3px solid #d4af37;
+      padding: 12px 6px;
+      text-align: center;
+      vertical-align: middle;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    #gift-table thead th:first-child {
+      white-space: nowrap;
+      font-size: 10.5px;
+    }
+    #gift-table tbody td {
+      padding: 9px 8px;
+      border: 1px solid #e5d8c8;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    #gift-table tbody tr:nth-child(even) { background: #fcf8f2; }
+    #gift-table tfoot td {
+      font-family: 'Moul', serif;
+      font-weight: normal;
+      font-size: 11.5px;
+      background: linear-gradient(180deg, #fbf3df 0%, #f1e1ba 100%);
+      color: #5c0f24;
+      border: 1px solid #d4af37;
+      border-top: 2.5px solid #8b1e3f;
+      padding: 10px 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1f7a4d; color: #fff;
+      padding: 10px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Cover Generator */
+    .cover-layout { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .cover-layout { grid-template-columns: 1fr; } }
+
+    .photo-adjust-box { background: #faf6f0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .slider-row { margin-bottom: 8px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .a4-preview-wrap { display: flex; justify-content: center; background: #e9e2d8; padding: 18px; border-radius: 12px; overflow-x: auto; }
+    .a4-cover {
+      width: 210mm; height: 297mm; position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 26mm 20mm; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22); transform: scale(0.72); transform-origin: top center;
+      margin-bottom: -80mm; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    .kbach-border-svg {
+      position: absolute; inset: 5mm; width: calc(100% - 10mm); height: calc(100% - 10mm);
+      pointer-events: none; z-index: 2; color: #d4af37;
+    }
+    .frame-none .kbach-border-svg { display: none; }
+
+    .cover-frame-outer, .cover-frame-inner { position: absolute; pointer-events: none; transition: 0.2s; }
+    .frame-double-gold .cover-frame-outer { inset: 9mm; border: 4px solid #d4af37; }
+    .frame-double-gold .cover-frame-inner { inset: 13mm; border: 1.5px solid #d4af37; }
+    .frame-kbach-thick .cover-frame-outer { inset: 8mm; border: 8px double #d4af37; }
+    .frame-kbach-thick .cover-frame-inner { inset: 14mm; border: 2px solid rgba(212,175,55,0.75); }
+    .frame-royal-dashed .cover-frame-outer { inset: 9mm; border: 3px dashed #d4af37; }
+    .frame-royal-dashed .cover-frame-inner { inset: 13mm; border: 2px solid #d4af37; }
+    .frame-corner-only .cover-frame-outer, .frame-corner-only .cover-frame-inner { display: none; }
+    .frame-none .cover-frame-outer, .frame-none .cover-frame-inner { display: none; }
+
+    .cover-photo-box {
+      width: 88mm; height: 88mm; border: 4px solid #d4af37; box-shadow: 0 0 0 4px rgba(212,175,55,0.25);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.12); margin: 6mm auto; position: relative; cursor: grab; user-select: none;
+    }
+    .cover-photo-box:active { cursor: grabbing; }
+    .cover-photo-box img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .shape-circle { border-radius: 50%; }
+    .shape-oval { width: 78mm; height: 102mm; border-radius: 50%; }
+    .shape-heart {
+      width: 92mm; height: 88mm; border: none !important; box-shadow: none !important;
+      clip-path: url(#heart-clip); -webkit-clip-path: url(#heart-clip); filter: drop-shadow(0 0 3px #d4af37);
+    }
+    .shape-rounded { border-radius: 18px; }
+    .shape-arch { border-radius: 50% 50% 14px 14px; }
+
+    .theme-crimson { background: linear-gradient(160deg, #5c0f24, #8b1e3f); color: #f9e6ad; }
+    .theme-ivory { background: linear-gradient(160deg, #fffdf8, #f4ead5); color: #5c1a2a; }
+    .theme-pink { background: linear-gradient(160deg, #fce4ec, #f8bbd0); color: #7a1940; }
+    .theme-navy { background: linear-gradient(160deg, #0b1c3d, #163266); color: #f5df9d; }
+    .theme-emerald { background: linear-gradient(160deg, #063d2d, #0f5f47); color: #f7e4a5; }
+
+    .text-gold { color: #f6e7b4 !important; }
+    .text-white { color: #ffffff !important; }
+    .text-crimson-dark { color: #5c0f24 !important; }
+    .font-moul { font-family: 'Moul', serif !important; }
+    .font-moulpali { font-family: 'Moulpali', serif !important; }
+    .font-koulen { font-family: 'Koulen', sans-serif !important; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 14px; max-width: 560px; width: 100%; padding: 20px; }
+
+    .print-header { display: none; text-align: center; margin-bottom: 10px; }
+
+    /* Clean Print Rules */
+    @media print {
+      body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .app-header,
+      .cloud-bar,
+      .summary-grid,
+      .quick-box,
+      .form-grid,
+      .btn-row,
+      .toolbar,
+      .no-print,
+      .col-act,
+      .toast,
+      .modal-backdrop,
+      #cloud-modal,
+      #edit-modal {
+        display: none !important;
+        visibility: hidden !important;
+      }
+
+      /* Table Print Mode */
+      body.printing-table #cover-tab { display: none !important; }
+      body.printing-table #registry-tab > .panel:first-of-type { display: none !important; }
+      body.printing-table .container,
+      body.printing-table #registry-tab,
+      body.printing-table #registry-tab > .panel:last-child {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+      body.printing-table .print-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 8mm;
+      }
+      body.printing-table .table-wrap {
+        border: 1.5px solid #8b1e3f !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      body.printing-table #gift-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+      }
+      body.printing-table #gift-table thead { display: table-header-group; }
+      body.printing-table #gift-table tr { page-break-inside: avoid; break-inside: avoid; }
+      body.printing-table #gift-table thead th {
+        background: #63132b !important;
+        color: #fff6d6 !important;
+        border: 1px solid #d4af37 !important;
+        padding: 7px 5px !important;
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.printing-table #gift-table tfoot td {
+        background: #f4e6c3 !important;
+        color: #5c0f24 !important;
+        border: 1px solid #d4af37 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Full-bleed A4 Cover Print Mode */
+      body.printing-cover #registry-tab,
+      body.printing-cover .cover-controls { display: none !important; }
+      body.printing-cover,
+      body.printing-cover .container,
+      body.printing-cover #cover-tab,
+      body.printing-cover .cover-layout,
+      body.printing-cover .a4-preview-wrap {
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      body.printing-cover .a4-cover {
+        width: 210mm !important;
+        height: 297mm !important;
+        transform: none !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        page-break-after: avoid;
+        break-after: avoid;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style">@page { size: A4 portrait; margin: 10mm; }</style>
+</head>
+<body class="printing-table">
+
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,0.92 C0.5,0.92 0.05,0.62 0.05,0.32 C0.05,0.14 0.18,0.05 0.32,0.05 C0.41,0.05 0.47,0.11 0.5,0.18 C0.53,0.11 0.59,0.05 0.68,0.05 C0.82,0.05 0.95,0.14 0.95,0.32 C0.95,0.62 0.5,0.92 0.5,0.92 Z"/>
+      </clipPath>
+      <pattern id="kbach-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M0 16 Q8 4 16 16 T32 16" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="16" cy="8" r="2.2" fill="currentColor"/>
+        <circle cx="16" cy="24" r="1.5" fill="currentColor"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <h1 class="app-title">កម្មវិធីកត់ចំណងដៃអាពាហ៍ពិពាហ៍</h1>
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('registry', this)">កត់ត្រាចំណងដៃ</button>
+        <button class="tab-btn" onclick="switchTab('cover', this)">បង្កើតក្របសៀវភៅ A4</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="registry-tab" class="tab-pane active">
+      <div class="cloud-bar no-print">
+        <div class="cloud-status" id="cloud-status">☁️ Cloud: Offline (រក្សាទុកក្នុងម៉ាស៊ីន)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-info btn-sm" onclick="openCloudModal()">កំណត់ Firebase Cloud</button>
+          <button class="btn btn-success btn-sm" onclick="syncNow()">Sync Now</button>
+          <button class="btn btn-dark btn-sm" onclick="disconnectCloud()">ផ្តាច់ Cloud</button>
+        </div>
+      </div>
+
+      <div class="summary-grid no-print">
+        <div class="stat-card"><div class="label">ចំនួនភ្ញៀវសរុប</div><div class="value" id="stat-count">0 នាក់</div></div>
+        <div class="stat-card"><div class="label">សរុបលុយខ្មែរ (៛)</div><div class="value" id="stat-khr">0 ៛</div></div>
+        <div class="stat-card"><div class="label">សរុបលុយដុល្លារ ($)</div><div class="value" id="stat-usd">0 $</div></div>
+      </div>
+
+      <div class="panel no-print">
+        <div class="quick-box">
+          <label for="quick-entry" style="font-weight:bold;color:var(--primary);display:block;margin-bottom:6px;">
+            បញ្ចូលរហ័សឆ្លាតវៃ (វាយដកឃ្លា រួចចុច Enter — ចុច <code>F2</code> ដើម្បីលោតមកប្រអប់នេះ)
+          </label>
+          <div class="quick-input-wrap">
+            <input type="text" id="quick-entry" class="quick-input" placeholder="ឧ. លោក សុខ ដារ៉ា ៤០០០០ ០ តាកែវ មិត្តភក្តិ ផ្លែឈើ" autocomplete="off">
+            <button class="btn btn-primary" onclick="processQuickEntry()">បញ្ចូលភ្លាម</button>
+          </div>
+          <div id="quick-preview" class="quick-preview">វាយឈ្មោះ និងទឹកប្រាក់ដើម្បីមើលការបំបែកជាមុន...</div>
+          <div class="suggest-bar">
+            <span style="font-size:12px;color:var(--muted);">ប៊ូតុងលុយកាត់៖</span>
+            <button type="button" class="suggest-chip" onclick="addQuickAmount('khr', 40000)">+៤០,០០០៛</button>
+            <button type="button" class="suggest-chip" onclick="addQuickAmount('khr', 100000)">+១០០,០០០៛</button>
+            <button type="button" class="suggest-chip" onclick="addQuickAmount('usd', 10)">+$10</button>
+            <button type="button" class="suggest-chip" onclick="addQuickAmount('usd', 20)">+$20</button>
+            <button type="button" class="suggest-chip" onclick="addQuickAmount('usd', 50)">+$50</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="undoLastEntry()">↩ Undo ជួរចុងក្រោយ</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group"><label>ឈ្មោះភ្ញៀវ *</label><input type="text" id="f-name"></div>
+          <div class="form-group"><label>លុយខ្មែរ (៛)</label><input type="text" id="f-khr"></div>
+          <div class="form-group"><label>លុយដុល្លារ ($)</label><input type="text" id="f-usd"></div>
+          <div class="form-group"><label>អាសយដ្ឋាន</label><input type="text" id="f-addr" list="address-history"><datalist id="address-history"></datalist></div>
+          <div class="form-group"><label>កំណត់សម្គាល់</label><input type="text" id="f-note"></div>
+          <div class="form-group"><label>ផ្សេងៗ</label><input type="text" id="f-other"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveManualEntry()">បន្ថែមចូលតារាង</button>
+          <button class="btn btn-gold" onclick="saveToLocal(true)">រក្សាទុក</button>
+          <button class="btn btn-success" onclick="downloadExcelTemplate()">ទាញតារាងគំរូ Excel</button>
+          <button class="btn btn-success" onclick="document.getElementById('import-excel-file').click()">នាំចូល Excel</button>
+          <input type="file" id="import-excel-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(event)">
+          <button class="btn btn-info" onclick="exportExcel()">ទាញ Excel</button>
+          <button class="btn btn-info" onclick="exportWord()">ទាញ Word</button>
+          <button class="btn btn-purple" onclick="backupJSON()">Backup JSON</button>
+          <button class="btn btn-teal" onclick="document.getElementById('restore-file').click()">Restore JSON</button>
+          <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreJSON(event)">
+          <button class="btn btn-dark" onclick="printTable('portrait')">Print បញ្ឈរ</button>
+          <button class="btn btn-dark" onclick="printTable('landscape')">Print ផ្ដេក</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="print-header"><h2 class="moul" style="margin:0;color:#8b1e3f;">បញ្ជីកត់ចំណងដៃអាពាហ៍ពិពាហ៍</h2></div>
+        <div class="table-wrap">
+          <table id="gift-table">
+            <thead>
+              <tr>
+                <th style="width:8%">លេខរៀង</th>
+                <th style="width:19%">ឈ្មោះភ្ញៀវ</th>
+                <th style="width:12%">លុយខ្មែរ(៛)</th>
+                <th style="width:12%">លុយដុល្លារ($)</th>
+                <th style="width:16%">អាសយដ្ឋាន</th>
+                <th style="width:12%">កំណត់សម្គាល់</th>
+                <th style="width:9%">ផ្សេងៗ</th>
+                <th class="col-act no-print" style="width:12%">កែ / លុប</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2" class="text-right">សរុបរួម</td>
+                <td id="foot-khr" class="text-right">0 ៛</td>
+                <td id="foot-usd" class="text-right">0 $</td>
+                <td colspan="3" id="foot-count" class="text-center">សរុបភ្ញៀវ៖ 0 នាក់</td>
+                <td class="col-act no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="cover-tab" class="tab-pane">
+      <div class="cover-layout">
+        <div class="panel cover-controls no-print">
+          <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">កំណត់ក្របសៀវភៅ A4</h3>
+          <div class="form-group" style="margin-bottom:8px;"><label>ចំណងជើង</label><input type="text" id="c-title" value="សៀវភៅកត់ចំណងដៃអាពាហ៍ពិពាហ៍" oninput="updateCover()"></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>ឈ្មោះកូនកំលោះ</label><input type="text" id="c-groom" value="សុខ ដារ៉ា" oninput="updateCover()"></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>ឈ្មោះកូនក្រមុំ</label><input type="text" id="c-bride" value="ចាន់ ធីតា" oninput="updateCover()"></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>កាលបរិច្ឆេទ</label><input type="text" id="c-date" value="ថ្ងៃទី ២៥ ខែ ធ្នូ ឆ្នាំ ២០២៦" oninput="updateCover()"></div>
+          <div class="form-group" style="margin-bottom:8px;"><label>ទីតាំង</label><input type="text" id="c-loc" value="ភូមិអង្គតាសោម ឃុំញ៉ែងញ៉ង ស្រុកត្រាំកក់ ខេត្តតាកែវ" oninput="updateCover()"></div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>ពុម្ពអក្សរចំណងជើងក្រប</label>
+            <select id="c-font" onchange="updateCover()">
+              <option value="font-moul">Moul (បុរាណច្បាស់)</option>
+              <option value="font-moulpali">Moulpali (ទន់ភ្លន់)</option>
+              <option value="font-koulen">Koulen (រឹងមាំទាន់សម័យ)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>ពណ៌អក្សរលើក្រប</label>
+            <select id="c-text-color" onchange="updateCover()">
+              <option value="text-gold">មាស (Gold)</option>
+              <option value="text-white">ស (White)</option>
+              <option value="text-crimson-dark">ក្រហមក្រមៅ (Dark Crimson)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>ម៉ូដ/Style ក្របសៀវភៅ</label>
+            <select id="c-theme" onchange="updateCover()">
+              <option value="theme-crimson">១. ក្រហមក្រមៅ-មាសបុរាណ</option>
+              <option value="theme-ivory">២. ស-មាសប្រណីត</option>
+              <option value="theme-pink">៣. ផ្កាឈូក-មាស</option>
+              <option value="theme-navy">៤. ទឹកប៊ិច-មាស</option>
+              <option value="theme-emerald">៥. បៃតងត្បូងមរកត-មាស</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>ជ្រើសរើសស៊ុមក្រដាស A4</label>
+            <select id="c-page-frame" onchange="updateCover()">
+              <option value="frame-double-gold">១. ស៊ុមមាសជាន់ពីរ + ក្បាច់ជុំវិញ</option>
+              <option value="frame-kbach-thick">២. ស៊ុមក្បាច់មាសក្រាស់ប្រណីត</option>
+              <option value="frame-royal-dashed">៣. ស៊ុមមាសបន្ទាត់ដាច់រាជវង្ស</option>
+              <option value="frame-corner-only">៤. ក្បាច់ជុំវិញប៉ុណ្ណោះ</option>
+              <option value="frame-none">៥. គ្មានស៊ុមក្រដាស</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>ទម្រង់ស៊ុមរូបថត</label>
+            <select id="c-shape" onchange="updateCover()">
+              <option value="shape-circle">រាងមូល</option>
+              <option value="shape-oval">រាងពងក្រពើ</option>
+              <option value="shape-heart">រាងបេះដូង</option>
+              <option value="shape-rounded">ចតុកោណជ្រុងមូល</option>
+              <option value="shape-arch">រាងកោងមង្គល</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>បញ្ចូលរូបថតកូនកំលោះ-កូនក្រមុំ</label>
+            <input type="file" accept="image/*" onchange="uploadCoverPhoto(event)">
+          </div>
+
+          <div class="photo-adjust-box">
+            <div style="font-size:13px;font-weight:bold;color:var(--primary);margin-bottom:8px;">សារ៉េរូបថត (Zoom / ទីតាំង / ពណ៌)</div>
+            <div class="slider-row">
+              <div class="slider-label"><span>Zoom</span><span id="lbl-zoom">100%</span></div>
+              <input type="range" id="p-zoom" min="0.5" max="3" step="0.05" value="1" oninput="applyPhotoStyle()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>រំកិល X</span><span id="lbl-x">0px</span></div>
+              <input type="range" id="p-x" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>រំកិល Y</span><span id="lbl-y">0px</span></div>
+              <input type="range" id="p-y" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>ពន្លឺ (Brightness)</span><span id="lbl-bright">100%</span></div>
+              <input type="range" id="p-bright" min="60" max="140" step="2" value="100" oninput="applyPhotoStyle()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>ដិត-ស្រាល (Contrast)</span><span id="lbl-contrast">100%</span></div>
+              <input type="range" id="p-contrast" min="70" max="140" step="2" value="100" oninput="applyPhotoStyle()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span>ពណ៌ (Saturation)</span><span id="lbl-sat">100%</span></div>
+              <input type="range" id="p-sat" min="50" max="150" step="2" value="100" oninput="applyPhotoStyle()">
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-dark btn-sm" type="button" onclick="toggleFlipH()">ត្រឡប់ឆ្វេង-ស្តាំ</button>
+              <button class="btn btn-gold btn-sm" type="button" onclick="resetPhotoStyle()">កំណត់ដើមវិញ</button>
+            </div>
+          </div>
+
+          <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="printCover()">Print / Save PDF ក្រប A4</button>
+        </div>
+
+        <div class="a4-preview-wrap">
+          <div id="a4-cover" class="a4-cover theme-crimson frame-double-gold">
+            <svg class="kbach-border-svg" viewBox="0 0 200 287" preserveAspectRatio="none">
+              <rect x="2" y="2" width="196" height="283" rx="6" fill="none" stroke="url(#kbach-pattern)" stroke-width="10"/>
+            </svg>
+            <div class="cover-frame-outer"></div>
+            <div class="cover-frame-inner"></div>
+
+            <div id="cover-text-wrap" class="text-gold" style="margin-top:10mm;z-index:3;">
+              <div style="font-size:16px;">✦ សិរីសួស្តី អាពាហ៍ពិពាហ៍ ✦</div>
+              <h1 id="p-title" class="font-moul" style="font-size:28px;margin:8mm 0 4mm;">សៀវភៅកត់ចំណងដៃអាពាហ៍ពិពាហ៍</h1>
+            </div>
+
+            <div id="p-photo-box" class="cover-photo-box shape-circle" style="z-index:3;">
+              <img id="p-photo" src="" alt="" style="display:none;">
+              <span id="p-photo-placeholder" style="font-size:14px;opacity:0.85;">រូបថតកូនកំលោះ-កូនក្រមុំ</span>
+            </div>
+
+            <div id="cover-bottom-wrap" class="text-gold" style="z-index:3;">
+              <div id="p-couple" class="font-moul" style="font-size:26px;margin:4mm 0;"><span id="p-groom">សុខ ដារ៉ា</span> &amp; <span id="p-bride">ចាន់ ធីតា</span></div>
+              <div id="p-date" style="font-size:18px;margin-top:5mm;">ថ្ងៃទី ២៥ ខែ ធ្នូ ឆ្នាំ ២០២៦</div>
+              <div id="p-loc" style="font-size:15px;margin-top:3mm;opacity:0.92;padding:0 10mm;">ភូមិអង្គតាសោម ឃុំញ៉ែងញ៉ង ស្រុកត្រាំកក់ ខេត្តតាកែវ</div>
+            </div>
+
+            <div class="text-gold" style="margin-bottom:8mm;font-size:14px;opacity:0.85;z-index:3;">❈ ✦ ❈</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Row Modal -->
+  <div id="edit-modal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">កែប្រែទិន្នន័យភ្ញៀវ</h3>
+      <input type="hidden" id="edit-index">
+      <div class="form-grid">
+        <div class="form-group"><label>ឈ្មោះភ្ញៀវ *</label><input type="text" id="e-name"></div>
+        <div class="form-group"><label>លុយខ្មែរ (៛)</label><input type="text" id="e-khr"></div>
+        <div class="form-group"><label>លុយដុល្លារ ($)</label><input type="text" id="e-usd"></div>
+        <div class="form-group"><label>អាសយដ្ឋាន</label><input type="text" id="e-addr" list="address-history"></div>
+        <div class="form-group"><label>កំណត់សម្គាល់</label><input type="text" id="e-note"></div>
+        <div class="form-group"><label>ផ្សេងៗ</label><input type="text" id="e-other"></div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button class="btn btn-dark" type="button" onclick="closeEditModal()">បោះបង់</button>
+        <button class="btn btn-gold" type="button" onclick="saveEditModal()">រក្សាទុកការកែ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Cloud Modal -->
+  <div id="cloud-modal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">កំណត់ Firebase Cloud Sync</h3>
+      <div class="form-group" style="margin-bottom:8px;"><label>apiKey</label><input id="fb-apiKey"></div>
+      <div class="form-group" style="margin-bottom:8px;"><label>databaseURL</label><input id="fb-databaseURL"></div>
+      <div class="form-group" style="margin-bottom:8px;"><label>projectId</label><input id="fb-projectId"></div>
+      <div class="form-group" style="margin-bottom:12px;"><label>Room ID</label><input id="fb-roomId" value="wedding_room_01"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-dark" onclick="closeCloudModal()">បិទ</button>
+        <button class="btn btn-success" onclick="connectFirebase()">ភ្ជាប់ Cloud</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast no-print">រក្សាទុកជោគជ័យ!</div>
+
+  <script>
+    const STORAGE_KEY = 'wedding_gifts_data_v2';
+    const FB_CFG_KEY = 'wedding_fb_config_v1';
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let fbRef = null, flipH = 1;
+
+    const khToEn = s => String(s || '').replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
+    const parseAmt = s => { const n = parseFloat(khToEn(s).replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
+    const isNum = s => /^\d+$/.test(khToEn(s).replace(/[៛$,.\s]/g, ''));
+    const esc = t => String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function saveToLocal(notify = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      if (fbRef) fbRef.set({ entries, updatedAt: Date.now() }).catch(() => {});
+      if (notify) showToast('បានរក្សាទុករួចរាល់!');
+    }
+
+    function addQuickAmount(type, amt) {
+      const el = document.getElementById('quick-entry');
+      el.value = (el.value.trim() + (type === 'khr' ? ` ${amt} 0` : ` 0 ${amt}`)).trim();
+      el.focus(); updateQuickPreview();
+    }
+
+    function updateQuickPreview() {
+      const raw = document.getElementById('quick-entry').value.trim();
+      const prev = document.getElementById('quick-preview');
+      if (!raw) { prev.textContent = 'វាយឈ្មោះ និងទឹកប្រាក់ដើម្បីមើលការបំបែកជាមុន...'; return; }
+      const t = raw.split(/\s+/); const idx = t.findIndex(isNum);
+      const name = (idx > 0 ? t.slice(0, idx) : t.slice(0, 2)).join(' ') || '-';
+      const khr = idx > 0 ? parseAmt(t[idx]) : parseAmt(t[2]);
+      const usd = (idx > 0 && isNum(t[idx + 1])) ? parseAmt(t[idx + 1]) : parseAmt(t[3]);
+      const base = idx > 0 ? (isNum(t[idx + 1]) ? idx + 2 : idx + 1) : 4;
+      prev.innerHTML = `មើលជាមុន៖ <strong>${esc(name)}</strong> | ៛: <strong>${khr.toLocaleString()}</strong> | $: <strong>${usd.toLocaleString()}</strong> | អាសយដ្ឋាន: <strong>${esc(t[base] || '-')}</strong>`;
+    }
+
+    function undoLastEntry() {
+      if (!entries.length) return showToast('មិនមានជួរត្រូវ Undo ទេ!');
+      const removed = entries.pop(); saveToLocal(); renderTable(); showToast(`បានដកវិញ៖ ${removed.name}`);
+    }
+
+    function processQuickEntry() {
+      const el = document.getElementById('quick-entry'); const raw = el.value.trim(); if (!raw) return;
+      const t = raw.split(/\s+/); const idx = t.findIndex(isNum);
+      const name = (idx > 0 ? t.slice(0, idx) : t.slice(0, 2)).join(' ');
+      const khr = idx > 0 ? parseAmt(t[idx]) : parseAmt(t[2]);
+      const usd = (idx > 0 && isNum(t[idx+1])) ? parseAmt(t[idx+1]) : parseAmt(t[3]);
+      const base = idx > 0 ? (isNum(t[idx+1]) ? idx+2 : idx+1) : 4;
+      entries.push({ name, khr, usd, addr: t[base]||'', note: t[base+1]||'', other: t.slice(base+2).join(' ') });
+      saveToLocal(); renderTable(); el.value = ''; updateQuickPreview(); el.focus(); showToast(`បានបញ្ចូល៖ ${name}`);
+    }
+
+    const quickInputEl = document.getElementById('quick-entry');
+    quickInputEl.addEventListener('input', updateQuickPreview);
+    quickInputEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); processQuickEntry(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); switchTab('registry', document.querySelectorAll('.tab-btn')[0]); quickInputEl.focus(); quickInputEl.select(); } });
+
+    function saveManualEntry() {
+      const name = document.getElementById('f-name').value.trim(); if (!name) return showToast('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
+      entries.push({ name, khr: parseAmt(document.getElementById('f-khr').value), usd: parseAmt(document.getElementById('f-usd').value), addr: document.getElementById('f-addr').value.trim(), note: document.getElementById('f-note').value.trim(), other: document.getElementById('f-other').value.trim() });
+      ['f-name','f-khr','f-usd','f-addr','f-note','f-other'].forEach(id => document.getElementById(id).value = '');
+      saveToLocal(true); renderTable();
+    }
+
+    // Edit Modal
+    function openEditModal(i) {
+      const e = entries[i];
+      if (!e) return;
+      document.getElementById('edit-index').value = i;
+      document.getElementById('e-name').value = e.name || '';
+      document.getElementById('e-khr').value = e.khr || 0;
+      document.getElementById('e-usd').value = e.usd || 0;
+      document.getElementById('e-addr').value = e.addr || '';
+      document.getElementById('e-note').value = e.note || '';
+      document.getElementById('e-other').value = e.other || '';
+      document.getElementById('edit-modal').classList.add('open');
+      document.getElementById('e-name').focus();
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    function saveEditModal() {
+      const i = parseInt(document.getElementById('edit-index').value, 10);
+      const name = document.getElementById('e-name').value.trim();
+      if (isNaN(i) || !entries[i]) return;
+      if (!name) return showToast('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
+      entries[i] = {
+        ...entries[i],
+        name,
+        khr: parseAmt(document.getElementById('e-khr').value),
+        usd: parseAmt(document.getElementById('e-usd').value),
+        addr: document.getElementById('e-addr').value.trim(),
+        note: document.getElementById('e-note').value.trim(),
+        other: document.getElementById('e-other').value.trim()
+      };
+      saveToLocal(true);
+      closeEditModal();
+      renderTable();
+    }
+
+    function deleteRow(i) { entries.splice(i, 1); saveToLocal(); renderTable(); }
+
+    function renderTable() {
+      let sK = 0, sU = 0;
+      document.getElementById('table-body').innerHTML = entries.map((e, i) => {
+        sK += Number(e.khr || 0); sU += Number(e.usd || 0);
+        return `<tr>
+          <td class="text-center">${i+1}</td>
+          <td><strong>${esc(e.name)}</strong></td>
+          <td class="text-right">${e.khr ? Number(e.khr).toLocaleString()+' ៛' : '-'}</td>
+          <td class="text-right">${e.usd ? Number(e.usd).toLocaleString()+' $' : '-'}</td>
+          <td>${esc(e.addr)}</td>
+          <td>${esc(e.note)}</td>
+          <td>${esc(e.other)}</td>
+          <td class="col-act text-center no-print" style="white-space:nowrap;">
+            <button class="btn btn-gold btn-sm" type="button" onclick="openEditModal(${i})">កែ</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="deleteRow(${i})">លុប</button>
+          </td>
+        </tr>`;
+      }).join('');
+      document.getElementById('stat-count').textContent = `${entries.length} នាក់`;
+      document.getElementById('stat-khr').textContent = `${sK.toLocaleString()} ៛`;
+      document.getElementById('stat-usd').textContent = `${sU.toLocaleString()} $`;
+      document.getElementById('foot-khr').textContent = `${sK.toLocaleString()} ៛`;
+      document.getElementById('foot-usd').textContent = `${sU.toLocaleString()} $`;
+      document.getElementById('foot-count').textContent = `សរុបភ្ញៀវ៖ ${entries.length} នាក់`;
+    }
+
+    function downloadExcelTemplate() {
+      const ws = XLSX.utils.json_to_sheet([{ 'លេខរៀង':1,'ឈ្មោះភ្ញៀវ':'លោក សុខ ដារ៉ា','លុយខ្មែរ(៛)':40000,'លុយដុល្លារ($)':0,'អាសយដ្ឋាន':'តាកែវ','កំណត់សម្គាល់':'មិត្តភក្តិ','ផ្សេងៗ':'' }]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'គំរូ'); XLSX.writeFile(wb, 'wedding_gifts_template.xlsx');
+    }
+    function exportExcel() {
+      const ws = XLSX.utils.json_to_sheet(entries.map((e,i)=>({'លេខរៀង':i+1,'ឈ្មោះភ្ញៀវ':e.name,'លុយខ្មែរ(៛)':e.khr,'លុយដុល្លារ($)':e.usd,'អាសយដ្ឋាន':e.addr,'កំណត់សម្គាល់':e.note,'ផ្សេងៗ':e.other})));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'ចំណងដៃ'); XLSX.writeFile(wb, 'wedding_gifts.xlsx');
+    }
+    function importExcel(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = e => {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type:'array' });
+        XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' }).forEach(row => {
+          const vals = Object.values(row);
+          if (vals[1]) entries.push({ name:vals[1], khr:parseAmt(vals[2]), usd:parseAmt(vals[3]), addr:vals[4]||'', note:vals[5]||'', other:vals[6]||'' });
+        });
+        saveToLocal(); renderTable();
+      }; r.readAsArrayBuffer(f); ev.target.value = '';
+    }
+    function exportWord() {
+      const blob = new Blob(['\ufeff<html><meta charset="utf-8"><body>'+document.getElementById('gift-table').outerHTML+'</body></html>'], {type:'application/msword'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wedding_gifts.doc'; a.click();
+    }
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify({ entries }, null, 2)], {type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wedding_gifts_backup.json'; a.click();
+    }
+    function restoreJSON(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = e => { const d = JSON.parse(e.target.result); entries = d.entries || d || []; saveToLocal(); renderTable(); }; r.readAsText(f); ev.target.value = '';
+    }
+
+    function printTable(orientation = 'portrait') {
+      closeCloudModal();
+      closeEditModal();
+      document.body.classList.remove('printing-cover');
+      document.body.classList.add('printing-table');
+      document.getElementById('dynamic-page-style').textContent = `@page { size: A4 ${orientation}; margin: 10mm; }`;
+      setTimeout(() => window.print(), 120);
+    }
+
+    function printCover() {
+      closeCloudModal();
+      closeEditModal();
+      document.body.classList.remove('printing-table');
+      document.body.classList.add('printing-cover');
+      document.getElementById('dynamic-page-style').textContent = `@page { size: A4 portrait; margin: 0; }`;
+      setTimeout(() => window.print(), 120);
+    }
+
+    function switchTab(t, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById(t+'-tab').classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function updateCover() {
+      document.getElementById('p-title').textContent = document.getElementById('c-title').value;
+      document.getElementById('p-groom').textContent = document.getElementById('c-groom').value;
+      document.getElementById('p-bride').textContent = document.getElementById('c-bride').value;
+      document.getElementById('p-date').textContent = document.getElementById('c-date').value;
+      document.getElementById('p-loc').textContent = document.getElementById('c-loc').value;
+
+      document.getElementById('a4-cover').className = `a4-cover ${document.getElementById('c-theme').value} ${document.getElementById('c-page-frame').value}`;
+      document.getElementById('p-photo-box').className = 'cover-photo-box ' + document.getElementById('c-shape').value;
+
+      const fontCls = document.getElementById('c-font').value;
+      const colorCls = document.getElementById('c-text-color').value;
+      document.getElementById('p-title').className = fontCls;
+      document.getElementById('p-couple').className = fontCls;
+      document.getElementById('cover-text-wrap').className = colorCls;
+      document.getElementById('cover-bottom-wrap').className = colorCls;
+    }
+
+    function uploadCoverPhoto(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => {
+        const img = document.getElementById('p-photo');
+        img.src = ev.target.result; img.style.display = 'block';
+        document.getElementById('p-photo-placeholder').style.display = 'none';
+        resetPhotoStyle();
+      }; r.readAsDataURL(f);
+    }
+
+    function applyPhotoStyle() {
+      const zoom = parseFloat(document.getElementById('p-zoom').value), x = parseInt(document.getElementById('p-x').value, 10), y = parseInt(document.getElementById('p-y').value, 10);
+      const bright = parseInt(document.getElementById('p-bright').value, 10), contrast = parseInt(document.getElementById('p-contrast').value, 10), sat = parseInt(document.getElementById('p-sat').value, 10);
+      const img = document.getElementById('p-photo');
+      img.style.transform = `translate(${x}px, ${y}px) scale(${zoom * flipH}, ${zoom})`;
+      img.style.filter = `brightness(${bright}%) contrast(${contrast}%) saturate(${sat}%)`;
+      document.getElementById('lbl-zoom').textContent = Math.round(zoom * 100) + '%';
+      document.getElementById('lbl-x').textContent = x + 'px'; document.getElementById('lbl-y').textContent = y + 'px';
+      document.getElementById('lbl-bright').textContent = bright + '%'; document.getElementById('lbl-contrast').textContent = contrast + '%'; document.getElementById('lbl-sat').textContent = sat + '%';
+    }
+
+    function toggleFlipH() { flipH = flipH === 1 ? -1 : 1; applyPhotoStyle(); }
+    function resetPhotoStyle() {
+      flipH = 1;
+      ['p-bright','p-contrast','p-sat'].forEach(id => document.getElementById(id).value = 100);
+      document.getElementById('p-zoom').value = 1; document.getElementById('p-x').value = 0; document.getElementById('p-y').value = 0;
+      applyPhotoStyle();
+    }
+
+    (function setupDrag() {
+      const box = document.getElementById('p-photo-box');
+      let drag = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      box.addEventListener('mousedown', e => { drag = true; sx = e.clientX; sy = e.clientY; ox = +document.getElementById('p-x').value; oy = +document.getElementById('p-y').value; });
+      window.addEventListener('mousemove', e => {
+        if (!drag) return;
+        document.getElementById('p-x').value = Math.max(-180, Math.min(180, ox + Math.round((e.clientX - sx) / 0.72)));
+        document.getElementById('p-y').value = Math.max(-180, Math.min(180, oy + Math.round((e.clientY - sy) / 0.72)));
+        applyPhotoStyle();
+      });
+      window.addEventListener('mouseup', () => drag = false);
+    })();
+
+    function openCloudModal() {
+      const cfg = JSON.parse(localStorage.getItem(FB_CFG_KEY) || '{}');
+      ['apiKey','databaseURL','projectId','roomId'].forEach(k => document.getElementById('fb-'+k).value = cfg[k] || (k==='roomId'?'wedding_room_01':''));
+      document.getElementById('cloud-modal').classList.add('open');
+    }
+    function closeCloudModal() { document.getElementById('cloud-modal').classList.remove('open'); }
+    function connectFirebase() {
+      const cfg = {
+        apiKey: document.getElementById('fb-apiKey').value.trim(),
+        databaseURL: document.getElementById('fb-databaseURL').value.trim(),
+        projectId: document.getElementById('fb-projectId').value.trim(),
+        roomId: document.getElementById('fb-roomId').value.trim() || 'wedding_room_01'
+      };
+      if (!cfg.apiKey || !cfg.databaseURL) return alert('សូមបំពេញ apiKey និង databaseURL!');
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg));
+      try {
+        const app = firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
+        fbRef = firebase.database(app).ref('wedding_rooms/' + cfg.roomId);
+        fbRef.on('value', snap => {
+          const val = snap.val();
+          if (val && Array.isArray(val.entries)) { entries = val.entries; localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); renderTable(); }
+        });
+        const st = document.getElementById('cloud-status');
+        st.textContent = `☁️ Cloud: Connected (${cfg.roomId})`; st.classList.add('connected');
+        closeCloudModal();
+      } catch (err) { alert('ភ្ជាប់ Firebase មិនបាន៖ ' + err.message); }
+    }
+    function syncNow() { if (!fbRef) return openCloudModal(); fbRef.set({ entries, updatedAt: Date.now() }); showToast('Sync រួចរាល់!'); }
+    function disconnectCloud() { if (fbRef) fbRef.off(); fbRef = null; const st = document.getElementById('cloud-status'); st.textContent = '☁️ Cloud: Offline (រក្សាទុកក្នុងម៉ាស៊ីន)'; st.classList.remove('connected'); }
+
+    renderTable();
+  </script>
+</body>
+</html>
