@@ -850,22 +850,67 @@ function saveEntryByDate(row) {
     });
   }
 }
-   let selectedEventDate = '';
-let masterEntries = [];
+  let selectedEventDate = '';
+let allEntriesCache = [];
 
-function syncMasterEntries(list) {
-  masterEntries = mergeEntriesByUid(masterEntries, list || []);
+function normalizeUidEntry(item) {
+  if (!item) return null;
+  return { ...item, _uid: item._uid || `${item.name || ''}_${item.createdAt || ''}` };
 }
 
-function getEntriesForSelectedDate() {
-  const source = masterEntries.length ? masterEntries : entries;
-  if (!selectedEventDate) return source;
-  return source.filter(e => {
-    const rowDate = e.eventDate || (e.createdAt ? getCambodiaDateKey(e.createdAt) : '');
-    return rowDate === selectedEventDate;
+function captureAllEntries() {
+  allEntriesCache = mergeEntriesByUid(
+    allEntriesCache.map(normalizeUidEntry).filter(Boolean),
+    (entries || []).map(normalizeUidEntry).filter(Boolean)
+  );
+}
+
+function getEntryDateKey(e) {
+  if (e && e.eventDate) return String(e.eventDate).slice(0, 10);
+  if (e && e.createdAt) return getCambodiaDateKey(Number(e.createdAt));
+  return '';
+}
+
+function onDateFilterChange() {
+  captureAllEntries();
+  const el = document.getElementById('eventDateFilter');
+  selectedEventDate = el ? el.value : '';
+
+  if (!selectedEventDate) {
+    entries = [...allEntriesCache];
+    renderTable();
+    return;
+  }
+
+  const localKey = `wedding_entries_${selectedEventDate}`;
+  const localDay = JSON.parse(localStorage.getItem(localKey) || '[]');
+  const pool = mergeEntriesByUid(allEntriesCache, localDay.map(normalizeUidEntry).filter(Boolean));
+
+  entries = pool.filter(e => {
+    const rowDate = getEntryDateKey(e);
+    return rowDate === selectedEventDate || !rowDate;
   });
+  renderTable();
+
+  if (typeof fbRef !== 'undefined' && fbRef) {
+    fbRef.child(`by_date/${selectedEventDate}/entries`).once('value', snap => {
+      const cloudDay = normalizeEntries(snap.val()).map(normalizeUidEntry).filter(Boolean);
+      if (!cloudDay.length) return;
+      allEntriesCache = mergeEntriesByUid(allEntriesCache, cloudDay);
+      entries = mergeEntriesByUid(entries, cloudDay);
+      renderTable();
+    });
+  }
 }
 
+function clearDateFilter() {
+  captureAllEntries();
+  selectedEventDate = '';
+  const el = document.getElementById('eventDateFilter');
+  if (el) el.value = '';
+  entries = [...allEntriesCache];
+  renderTable();
+}
 function onDateFilterChange() {
   const el = document.getElementById('eventDateFilter');
   selectedEventDate = el ? el.value : '';
