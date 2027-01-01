@@ -806,7 +806,46 @@
       saveToLocal(true); closeEditModal(); renderTable();
     }
     function deleteRow(i) { entries.splice(i, 1); saveToLocal(); renderTable(); }
+function saveEntryByDate(row) {
+  const dateKey = row.eventDate || getCambodiaDateKey(row.createdAt || Date.now());
+  const entryData = {
+    ...row,
+    eventDate: dateKey,
+    createdAt: row.createdAt || Date.now()
+  };
 
+  // 1) រក្សាទុកក្នុង localStorage តាមថ្ងៃ ខែ ឆ្នាំ
+  const localKey = `wedding_entries_${dateKey}`;
+  const currentDayList = JSON.parse(localStorage.getItem(localKey) || '[]');
+  const idx = currentDayList.findIndex(item => item._uid === entryData._uid);
+  if (idx >= 0) currentDayList[idx] = entryData;
+  else currentDayList.push(entryData);
+  localStorage.setItem(localKey, JSON.stringify(currentDayList));
+
+  // 2) រក្សាទុកក្នុង Firebase Realtime Database តាមថ្ងៃ ខែ ឆ្នាំ
+  if (fbRef && entryData._uid) {
+    fbRef.child(`by_date/${dateKey}/entries/${entryData._uid}`).set(entryData);
+    fbRef.child(`by_date/${dateKey}/updatedAt`).set(Date.now());
+  }
+}
+    function loadEntriesByDate(dateKey) {
+  if (!dateKey) return;
+  const localKey = `wedding_entries_${dateKey}`;
+  const localDayList = JSON.parse(localStorage.getItem(localKey) || '[]');
+  entries = mergeEntriesByUid(entries, localDayList);
+  renderTable();
+
+  if (fbRef) {
+    fbRef.child(`by_date/${dateKey}/entries`).once('value', snap => {
+      const cloudDayList = normalizeEntries(snap.val());
+      if (cloudDayList.length) {
+        entries = mergeEntriesByUid(entries, cloudDayList);
+        localStorage.setItem(localKey, JSON.stringify(cloudDayList));
+        renderTable();
+      }
+    });
+  }
+}
     function renderTable() {
       let sK = 0, sU = 0;
       const rowsHtml = entries.map((e, i) => {
