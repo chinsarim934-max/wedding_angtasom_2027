@@ -460,7 +460,11 @@
           <button class="btn btn-dark" type="button" onclick="printTable('landscape')">Print ផ្ដេក</button>
         </div>
       </div>
-
+<div id="date-filter-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+  <label for="eventDateFilter" style="font-weight:600;">កាលបរិច្ឆេទ៖</label>
+  <input type="date" id="eventDateFilter" onchange="onDateFilterChange()" style="padding:4px 8px;border:1px solid #94a3b8;border-radius:6px;" />
+  <button type="button" class="btn btn-sm" onclick="clearDateFilter()">ទាំងអស់</button>
+</div>
       <div class="panel">
         <div class="print-toolbar no-print">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
