@@ -846,6 +846,12 @@ function saveEntryByDate(row) {
     });
   }
 }
+    function onDateFilterChange() {
+  const el = document.getElementById('eventDateFilter');
+  selectedEventDate = el ? el.value : '';
+  if (selectedEventDate) loadEntriesByDate(selectedEventDate);
+  renderTable();
+}
     function renderTable() {
       let sK = 0, sU = 0;
       const rowsHtml = entries.map((e, i) => {
