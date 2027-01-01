@@ -850,10 +850,41 @@ function saveEntryByDate(row) {
     });
   }
 }
-    function onDateFilterChange() {
+   let selectedEventDate = '';
+let masterEntries = [];
+
+function syncMasterEntries(list) {
+  masterEntries = mergeEntriesByUid(masterEntries, list || []);
+}
+
+function getEntriesForSelectedDate() {
+  const source = masterEntries.length ? masterEntries : entries;
+  if (!selectedEventDate) return source;
+  return source.filter(e => {
+    const rowDate = e.eventDate || (e.createdAt ? getCambodiaDateKey(e.createdAt) : '');
+    return rowDate === selectedEventDate;
+  });
+}
+
+function onDateFilterChange() {
   const el = document.getElementById('eventDateFilter');
   selectedEventDate = el ? el.value : '';
-  if (selectedEventDate) loadEntriesByDate(selectedEventDate);
+  syncMasterEntries(entries);
+
+  if (selectedEventDate) {
+    loadEntriesByDate(selectedEventDate);
+  }
+  entries = getEntriesForSelectedDate();
+  renderTable();
+}
+
+function clearDateFilter() {
+  selectedEventDate = '';
+  const el = document.getElementById('eventDateFilter');
+  if (el) el.value = '';
+  if (masterEntries.length) {
+    entries = [...masterEntries];
+  }
   renderTable();
 }
     function renderTable() {
