@@ -1028,16 +1028,51 @@
       `).join('');
     }
 
-    async function approveQr(idx) {
-      const q = qrSubmissions[idx];
-      if (!q || !fbRef) return;
-      if (!entries.some(e => e._uid === q._uid)) {
-        entries.push({ _uid: q._uid, name: q.name, khr: q.khr, usd: q.usd, addr: q.addr, note: q.note, other: q.other || 'QR' });
-        saveToLocal(true);
-        renderTable();
-      }
-      await fbRef.child(`qr_submissions/${q._key}`).remove();
-    }
+    function mergeEntriesByUid(baseList, incomingList) {
+  const map = new Map();
+  for (const item of (baseList || [])) {
+    if (item && item._uid) map.set(item._uid, item);
+  }
+  for (const item of (incomingList || [])) {
+    if (!item || !item._uid) continue;
+    const prev = map.get(item._uid);
+    map.set(item._uid, prev ? { ...prev, ...item } : item);
+  }
+  return Array.from(map.values());
+}
+
+async function approveQr(idx) {
+  const q = qrSubmissions[idx];
+  if (!q || !fbRef) return;
+
+  if (!entries.some(e => e._uid === q._uid)) {
+    entries.push({
+      _uid: q._uid,
+      name: q.name,
+      khr: q.khr,
+      usd: q.usd,
+      addr: q.addr,
+      note: q.note,
+      other: q.other || 'QR'
+    });
+  }
+
+  saveToLocal(false);
+  renderTable();
+
+  await fbRef.child(`entries/${q._uid}`).set({
+    _uid: q._uid,
+    name: q.name,
+    khr: q.khr,
+    usd: q.usd,
+    addr: q.addr,
+    note: q.note,
+    other: q.other || 'QR',
+    approvedAt: Date.now()
+  });
+  await fbRef.child('updatedAt').set(Date.now());
+  await fbRef.child(`qr_submissions/${q._key}`).remove();
+}
 
    async function approveAllQr() {
   if (!qrSubmissions.length || !fbRef) return;
