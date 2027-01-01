@@ -872,13 +872,30 @@
       saveEntryByDate(entries[i]);
       saveToLocal(true); closeEditModal(); renderTable();
     }
-    function deleteRow(i) {
-      const removed = entries[i];
-      entries.splice(i, 1);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      if (fbRef && removed?._uid) fbRef.child(`entries/${removed._uid}`).remove().catch(() => {});
-      renderTable();
-    }
+ function deleteRow(i) {
+  const removed = entries[i];
+  if (!removed) return;
+  if (!confirm(`តើលោកគ្រូចង់លុប «${removed.name || ''}» មែនទេ?`)) return;
+
+  const dateKey = getEntryDateKey(removed);
+  entries.splice(i, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+
+  if (dateKey && removed._uid) {
+    const localKey = `wedding_entries_${dateKey}`;
+    const dayList = JSON.parse(localStorage.getItem(localKey) || '[]').filter(x => x._uid !== removed._uid);
+    localStorage.setItem(localKey, JSON.stringify(dayList));
+  }
+
+  renderTable();
+  showToast(`បានលុប៖ ${removed.name || ''}`);
+
+  if (fbRef && removed._uid) {
+    const updates = { [`entries/${removed._uid}`]: null, updatedAt: Date.now() };
+    if (dateKey) updates[`by_date/${dateKey}/entries/${removed._uid}`] = null;
+    fbRef.update(updates).catch(() => {});
+  }
+}
 
     function renderTable() {
       const visible = getVisibleEntries();
