@@ -1039,10 +1039,32 @@
       await fbRef.child(`qr_submissions/${q._key}`).remove();
     }
 
-    async function approveAllQr() {
-      if (!qrSubmissions.length || !fbRef) return;
-      for (let i = qrSubmissions.length - 1; i >= 0; i--) await approveQr(i);
+   async function approveAllQr() {
+  if (!qrSubmissions.length || !fbRef) return;
+  const existing = new Set(entries.map(e => e._uid));
+  let added = 0;
+
+  for (const q of qrSubmissions) {
+    if (!existing.has(q._uid)) {
+      entries.push({
+        _uid: q._uid,
+        name: q.name,
+        khr: q.khr,
+        usd: q.usd,
+        addr: q.addr,
+        note: q.note,
+        other: q.other || 'QR'
+      });
+      existing.add(q._uid);
+      added++;
     }
+    await fbRef.child(`qr_submissions/${q._key}`).remove();
+  }
+
+  saveToLocal(true);
+  renderTable();
+  showToast(`បានអនុម័ត ${added} នាក់`);
+}
 
     async function rejectQr(idx) {
       const q = qrSubmissions[idx];
