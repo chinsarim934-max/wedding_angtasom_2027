@@ -1238,7 +1238,7 @@ function deleteRow(i) {
 
       fbRef.on('value', snap => {
         const val = snap.val() || {};
-        const cloudEntries = normalizeEntries(val.entries);
+        const cloudEntries = normalizeEntries(val.entries).filter(e => !deletedUids.has(e._uid));
         if (cloudEntries.length) {
           entries = mergeEntriesByUid(entries, cloudEntries);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
