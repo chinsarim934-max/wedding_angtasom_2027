@@ -131,7 +131,6 @@
       border: 1px solid #d5c6b3; border-radius: 8px; background: #fff;
     }
 
-    /* Table Styling */
     .table-wrap {
       overflow-x: auto;
       border-radius: 12px;
@@ -192,7 +191,6 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Cover Generator */
     .cover-layout { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
     @media (max-width: 900px) { .cover-layout { grid-template-columns: 1fr; } }
 
@@ -270,81 +268,29 @@
 
     @media print {
       @page { size: A4 portrait; margin: 6mm; }
-
-      body,
-      body.printing-table {
-        background: #fff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
+      body, body.printing-table { background: #fff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
+      .app-header, .cloud-bar, .summary-grid, .quick-box, .form-grid, .btn-row, .print-toolbar, .no-print, .col-act, .toast, .modal-backdrop, #cloud-modal, #edit-modal, #qr-modal, #qr-pending-panel, #date-filter-bar {
+        display: none !important; visibility: hidden !important;
       }
-
-      .app-header,
-      .cloud-bar,
-      .summary-grid,
-      .quick-box,
-      .form-grid,
-      .btn-row,
-      .print-toolbar,
-      .no-print,
-      .col-act,
-      .toast,
-      .modal-backdrop,
-      #cloud-modal,
-      #edit-modal,
-      #qr-modal,
-      #qr-pending-panel {
-        display: none !important;
-        visibility: hidden !important;
-      }
-
       body.printing-table #cover-tab { display: none !important; }
       body.printing-table #registry-tab > .panel:first-of-type { display: none !important; }
-      body.printing-table .container,
-      body.printing-table #registry-tab,
-      body.printing-table #registry-tab > .panel:last-child,
-      body.printing-table .table-wrap {
-        display: block !important; width: 100% !important; max-width: 100% !important;
-        margin: 0 !important; padding: 0 !important; border: none !important;
-        border-radius: 0 !important; box-shadow: none !important; background: #fff !important;
-        overflow: visible !important;
+      body.printing-table .container, body.printing-table #registry-tab, body.printing-table #registry-tab > .panel:last-child, body.printing-table .table-wrap {
+        display: block !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; overflow: visible !important;
       }
       body.printing-table .print-header { display: block !important; }
-      body.printing-table #gift-table {
-        width: 100% !important; table-layout: fixed !important;
-        border-collapse: collapse !important; font-size: 11px !important;
-      }
-      body.printing-table #gift-table th.col-act,
-      body.printing-table #gift-table td.col-act { display: none !important; }
+      body.printing-table #gift-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; font-size: 11px !important; }
+      body.printing-table #gift-table th.col-act, body.printing-table #gift-table td.col-act { display: none !important; }
       body.printing-table #gift-table thead { display: table-header-group; }
       body.printing-table #gift-table tr { page-break-inside: avoid; break-inside: avoid; }
       body.printing-table #gift-table tbody tr.blank-row td { height: 28px !important; }
-      body.printing-table #gift-table thead th {
-        background: #63132b !important; color: #fff6d6 !important;
-        border: 1px solid #d4af37 !important; padding: 7px 4px !important; font-size: 10px !important;
-        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-      }
-      body.printing-table #gift-table tfoot td {
-        background: #f4e6c3 !important; color: #5c0f24 !important; border: 1px solid #d4af37 !important;
-        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
-      }
-
-      body.printing-cover #registry-tab,
-      body.printing-cover .cover-controls { display: none !important; }
-      body.printing-cover,
-      body.printing-cover .container,
-      body.printing-cover #cover-tab,
-      body.printing-cover .cover-layout,
-      body.printing-cover .a4-preview-wrap {
-        width: 210mm !important; height: 297mm !important; max-width: none !important;
-        margin: 0 !important; padding: 0 !important; background: none !important;
-        box-shadow: none !important; overflow: hidden !important;
+      body.printing-table #gift-table thead th { background: #63132b !important; color: #fff6d6 !important; border: 1px solid #d4af37 !important; padding: 7px 4px !important; font-size: 10px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body.printing-table #gift-table tfoot td { background: #f4e6c3 !important; color: #5c0f24 !important; border: 1px solid #d4af37 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body.printing-cover #registry-tab, body.printing-cover .cover-controls { display: none !important; }
+      body.printing-cover, body.printing-cover .container, body.printing-cover #cover-tab, body.printing-cover .cover-layout, body.printing-cover .a4-preview-wrap {
+        width: 210mm !important; height: 297mm !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; overflow: hidden !important;
       }
       body.printing-cover .a4-cover {
-        width: 210mm !important; height: 297mm !important; transform: none !important;
-        margin: 0 !important; box-shadow: none !important;
-        page-break-after: avoid; break-after: avoid;
-        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+        width: 210mm !important; height: 297mm !important; transform: none !important; margin: 0 !important; box-shadow: none !important; page-break-after: avoid; break-after: avoid; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
     }
   </style>
@@ -460,11 +406,14 @@
           <button class="btn btn-dark" type="button" onclick="printTable('landscape')">Print ផ្ដេក</button>
         </div>
       </div>
-<div id="date-filter-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
-  <label for="eventDateFilter" style="font-weight:600;">កាលបរិច្ឆេទ៖</label>
-  <input type="date" id="eventDateFilter" onchange="onDateFilterChange()" style="padding:4px 8px;border:1px solid #94a3b8;border-radius:6px;" />
-  <button type="button" class="btn btn-sm" onclick="clearDateFilter()">ទាំងអស់</button>
-</div>
+
+      <div id="date-filter-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+        <label for="eventDateFilter" style="font-weight:600;">កាលបរិច្ឆេទ៖</label>
+        <input type="date" id="eventDateFilter" onchange="onDateFilterChange()" style="padding:4px 8px;border:1px solid #94a3b8;border-radius:6px;" />
+        <button type="button" class="btn btn-sm btn-gold" onclick="clearDateFilter()">ទាំងអស់</button>
+        <span id="active-date-label" style="font-size:13px;color:#5c0f24;font-weight:bold;"></span>
+      </div>
+
       <div class="panel">
         <div class="print-toolbar no-print">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -523,7 +472,6 @@
           <div class="form-group" style="margin-bottom:8px;"><label>ឈ្មោះកូនក្រមុំ</label><input type="text" id="c-bride" value="ចាន់ ធីតា" oninput="updateCover()"></div>
           <div class="form-group" style="margin-bottom:8px;"><label>កាលបរិច្ឆេទ</label><input type="text" id="c-date" value="ថ្ងៃទី ២៥ ខែ ធ្នូ ឆ្នាំ ២០២៦" oninput="updateCover()"></div>
           <div class="form-group" style="margin-bottom:8px;"><label>ទីតាំង</label><input type="text" id="c-loc" value="ភូមិអង្គតាសោម ឃុំញ៉ែងញ៉ង ស្រុកត្រាំកក់ ខេត្តតាកែវ" oninput="updateCover()"></div>
-
           <div class="form-group" style="margin-bottom:8px;">
             <label>ពុម្ពអក្សរចំណងជើងក្រប</label>
             <select id="c-font" onchange="updateCover()">
@@ -532,7 +480,6 @@
               <option value="font-koulen">Koulen (រឹងមាំទាន់សម័យ)</option>
             </select>
           </div>
-
           <div class="form-group" style="margin-bottom:8px;">
             <label>ពណ៌អក្សរលើក្រប</label>
             <select id="c-text-color" onchange="updateCover()">
@@ -541,7 +488,6 @@
               <option value="text-crimson-dark">ក្រហមក្រមៅ (Dark Crimson)</option>
             </select>
           </div>
-
           <div class="form-group" style="margin-bottom:8px;">
             <label>ម៉ូដ/Style ក្របសៀវភៅ</label>
             <select id="c-theme" onchange="updateCover()">
@@ -552,7 +498,6 @@
               <option value="theme-emerald">៥. បៃតងត្បូងមរកត-មាស</option>
             </select>
           </div>
-
           <div class="form-group" style="margin-bottom:8px;">
             <label>ជ្រើសរើសស៊ុមក្រដាស A4</label>
             <select id="c-page-frame" onchange="updateCover()">
@@ -563,7 +508,6 @@
               <option value="frame-none">៥. គ្មានស៊ុមក្រដាស</option>
             </select>
           </div>
-
           <div class="form-group" style="margin-bottom:8px;">
             <label>ទម្រង់ស៊ុមរូបថត</label>
             <select id="c-shape" onchange="updateCover()">
@@ -574,44 +518,23 @@
               <option value="shape-arch">រាងកោងមង្គល</option>
             </select>
           </div>
-
           <div class="form-group" style="margin-bottom:10px;">
             <label>បញ្ចូលរូបថតកូនកំលោះ-កូនក្រមុំ</label>
             <input type="file" accept="image/*" onchange="uploadCoverPhoto(event)">
           </div>
-
           <div class="photo-adjust-box">
             <div style="font-size:13px;font-weight:bold;color:var(--primary);margin-bottom:8px;">សារ៉េរូបថត (Zoom / ទីតាំង / ពណ៌)</div>
-            <div class="slider-row">
-              <div class="slider-label"><span>Zoom</span><span id="lbl-zoom">100%</span></div>
-              <input type="range" id="p-zoom" min="0.5" max="3" step="0.05" value="1" oninput="applyPhotoStyle()">
-            </div>
-            <div class="slider-row">
-              <div class="slider-label"><span>រំកិល X</span><span id="lbl-x">0px</span></div>
-              <input type="range" id="p-x" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()">
-            </div>
-            <div class="slider-row">
-              <div class="slider-label"><span>រំកិល Y</span><span id="lbl-y">0px</span></div>
-              <input type="range" id="p-y" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()">
-            </div>
-            <div class="slider-row">
-              <div class="slider-label"><span>ពន្លឺ (Brightness)</span><span id="lbl-bright">100%</span></div>
-              <input type="range" id="p-bright" min="60" max="140" step="2" value="100" oninput="applyPhotoStyle()">
-            </div>
-            <div class="slider-row">
-              <div class="slider-label"><span>ដិត-ស្រាល (Contrast)</span><span id="lbl-contrast">100%</span></div>
-              <input type="range" id="p-contrast" min="70" max="140" step="2" value="100" oninput="applyPhotoStyle()">
-            </div>
-            <div class="slider-row">
-              <div class="slider-label"><span>ពណ៌ (Saturation)</span><span id="lbl-sat">100%</span></div>
-              <input type="range" id="p-sat" min="50" max="150" step="2" value="100" oninput="applyPhotoStyle()">
-            </div>
+            <div class="slider-row"><div class="slider-label"><span>Zoom</span><span id="lbl-zoom">100%</span></div><input type="range" id="p-zoom" min="0.5" max="3" step="0.05" value="1" oninput="applyPhotoStyle()"></div>
+            <div class="slider-row"><div class="slider-label"><span>រំកិល X</span><span id="lbl-x">0px</span></div><input type="range" id="p-x" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()"></div>
+            <div class="slider-row"><div class="slider-label"><span>រំកិល Y</span><span id="lbl-y">0px</span></div><input type="range" id="p-y" min="-180" max="180" step="1" value="0" oninput="applyPhotoStyle()"></div>
+            <div class="slider-row"><div class="slider-label"><span>ពន្លឺ (Brightness)</span><span id="lbl-bright">100%</span></div><input type="range" id="p-bright" min="60" max="140" step="2" value="100" oninput="applyPhotoStyle()"></div>
+            <div class="slider-row"><div class="slider-label"><span>ដិត-ស្រាល (Contrast)</span><span id="lbl-contrast">100%</span></div><input type="range" id="p-contrast" min="70" max="140" step="2" value="100" oninput="applyPhotoStyle()"></div>
+            <div class="slider-row"><div class="slider-label"><span>ពណ៌ (Saturation)</span><span id="lbl-sat">100%</span></div><input type="range" id="p-sat" min="50" max="150" step="2" value="100" oninput="applyPhotoStyle()"></div>
             <div class="btn-row" style="margin-top:8px;">
               <button class="btn btn-dark btn-sm" type="button" onclick="toggleFlipH()">ត្រឡប់ឆ្វេង-ស្តាំ</button>
               <button class="btn btn-gold btn-sm" type="button" onclick="resetPhotoStyle()">កំណត់ដើមវិញ</button>
             </div>
           </div>
-
           <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="printCover()">Print / Save PDF ក្រប A4</button>
         </div>
 
@@ -622,23 +545,19 @@
             </svg>
             <div class="cover-frame-outer"></div>
             <div class="cover-frame-inner"></div>
-
             <div id="cover-text-wrap" class="text-gold" style="margin-top:10mm;z-index:3;">
               <div style="font-size:16px;">✦ សិរីសួស្តី អាពាហ៍ពិពាហ៍ ✦</div>
               <h1 id="p-title" class="font-moul" style="font-size:28px;margin:8mm 0 4mm;">សៀវភៅកត់ចំណងដៃអាពាហ៍ពិពាហ៍</h1>
             </div>
-
             <div id="p-photo-box" class="cover-photo-box shape-circle" style="z-index:3;">
               <img id="p-photo" src="" alt="" style="display:none;">
               <span id="p-photo-placeholder" style="font-size:14px;opacity:0.85;">រូបថតកូនកំលោះ-កូនក្រមុំ</span>
             </div>
-
             <div id="cover-bottom-wrap" class="text-gold" style="z-index:3;">
               <div id="p-couple" class="font-moul" style="font-size:26px;margin:4mm 0;"><span id="p-groom">សុខ ដារ៉ា</span> &amp; <span id="p-bride">ចាន់ ធីតា</span></div>
               <div id="p-date" style="font-size:18px;margin-top:5mm;">ថ្ងៃទី ២៥ ខែ ធ្នូ ឆ្នាំ ២០២៦</div>
               <div id="p-loc" style="font-size:15px;margin-top:3mm;opacity:0.92;padding:0 10mm;">ភូមិអង្គតាសោម ឃុំញ៉ែងញ៉ង ស្រុកត្រាំកក់ ខេត្តតាកែវ</div>
             </div>
-
             <div class="text-gold" style="margin-bottom:8mm;font-size:14px;opacity:0.85;z-index:3;">❈ ✦ ❈</div>
           </div>
         </div>
@@ -646,7 +565,6 @@
     </section>
   </main>
 
-  <!-- Edit Row Modal -->
   <div id="edit-modal" class="modal-backdrop no-print">
     <div class="modal-card">
       <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">កែប្រែទិន្នន័យភ្ញៀវ</h3>
@@ -666,7 +584,6 @@
     </div>
   </div>
 
-  <!-- Firebase Cloud Modal -->
   <div id="cloud-modal" class="modal-backdrop no-print">
     <div class="modal-card">
       <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">កំណត់ Firebase Cloud Sync</h3>
@@ -681,7 +598,6 @@
     </div>
   </div>
 
-  <!-- QR Guest Modal -->
   <div id="qr-modal" class="modal-backdrop no-print">
     <div class="modal-card" style="text-align:center;">
       <h3 class="moul" style="margin-top:0;font-size:15px;color:var(--primary);">QR សម្រាប់ភ្ញៀវសរសេរចំណងដៃ</h3>
@@ -704,6 +620,7 @@
     const STORAGE_KEY = 'wedding_gifts_data_v2';
     const FB_CFG_KEY = 'wedding_fb_config_v1';
     let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let selectedEventDate = '';
     let fbRef = null, qrRef = null, qrSubmissions = [], flipH = 1, activeRoomId = 'wedding_room_01';
 
     const khToEn = s => String(s || '').replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d));
@@ -712,21 +629,66 @@
     const esc = t => String(t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
     function genUid() { return `uid_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
-    function ensureEntryIds(list) {
-      return (Array.isArray(list) ? list : []).map((item, idx) => ({
-        _uid: item && item._uid ? item._uid : `${genUid()}_${idx}`,
-        name: item?.name || '',
-        khr: Number(item?.khr || 0),
-        usd: Number(item?.usd || 0),
-        addr: item?.addr || '',
-        note: item?.note || '',
-        other: item?.other || ''
-      }));
+
+    function getCambodiaDateKey(ts = Date.now()) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Phnom_Penh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date(ts));
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
     }
-    function mergeEntries(localList, remoteList) {
+
+    function getEntryDateKey(e) {
+      if (e && e.eventDate) return String(e.eventDate).slice(0, 10);
+      if (e && e.createdAt) return getCambodiaDateKey(Number(e.createdAt));
+      return '';
+    }
+
+    function ensureEntryIds(list) {
+      const today = getCambodiaDateKey();
+      return (Array.isArray(list) ? list : []).map((item, idx) => {
+        const createdAt = Number(item?.createdAt || Date.now());
+        return {
+          _uid: item && item._uid ? item._uid : `${genUid()}_${idx}`,
+          name: item?.name || '',
+          khr: Number(item?.khr || 0),
+          usd: Number(item?.usd || 0),
+          addr: item?.addr || '',
+          note: item?.note || '',
+          other: item?.other || '',
+          eventDate: item?.eventDate ? String(item.eventDate).slice(0, 10) : (item?.createdAt ? getCambodiaDateKey(createdAt) : today),
+          createdAt
+        };
+      });
+    }
+
+    function normalizeEntries(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return ensureEntryIds(raw.filter(Boolean));
+      if (typeof raw === 'object') {
+        return ensureEntryIds(Object.entries(raw).map(([key, val]) => ({
+          _uid: (val && val._uid) || key,
+          ...(val || {})
+        })));
+      }
+      return [];
+    }
+
+    function mergeEntriesByUid(baseList, incomingList) {
       const map = new Map();
-      ensureEntryIds(localList).forEach(e => map.set(e._uid, e));
-      ensureEntryIds(remoteList).forEach(e => map.set(e._uid, e));
+      for (const item of ensureEntryIds(baseList || [])) {
+        if (item && item._uid) map.set(item._uid, item);
+      }
+      for (const item of ensureEntryIds(incomingList || [])) {
+        if (!item || !item._uid) continue;
+        const prev = map.get(item._uid);
+        map.set(item._uid, prev ? { ...prev, ...item } : item);
+      }
       return Array.from(map.values());
     }
 
@@ -736,11 +698,71 @@
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
+    function saveEntryByDate(row) {
+      const dateKey = getEntryDateKey(row) || getCambodiaDateKey();
+      const entryData = { ...row, eventDate: dateKey, createdAt: Number(row.createdAt || Date.now()) };
+      const localKey = `wedding_entries_${dateKey}`;
+      const currentDayList = ensureEntryIds(JSON.parse(localStorage.getItem(localKey) || '[]'));
+      const idx = currentDayList.findIndex(item => item._uid === entryData._uid);
+      if (idx >= 0) currentDayList[idx] = entryData;
+      else currentDayList.push(entryData);
+      localStorage.setItem(localKey, JSON.stringify(currentDayList));
+
+      if (fbRef && entryData._uid) {
+        fbRef.child(`by_date/${dateKey}/entries/${entryData._uid}`).set(entryData).catch(() => {});
+        fbRef.child(`by_date/${dateKey}/updatedAt`).set(Date.now()).catch(() => {});
+      }
+    }
+
     function saveToLocal(notify = false) {
       entries = ensureEntryIds(entries);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      if (fbRef) fbRef.set({ entries, updatedAt: Date.now() }).catch(() => {});
+      entries.forEach(saveEntryByDate);
+      if (fbRef) {
+        const updates = { updatedAt: Date.now() };
+        for (const e of entries) updates[`entries/${e._uid}`] = e;
+        fbRef.update(updates).catch(() => {});
+      }
       if (notify) showToast('បានរក្សាទុករួចរាល់!');
+    }
+
+    function getVisibleEntries() {
+      if (!selectedEventDate) return entries;
+      return entries.filter(e => getEntryDateKey(e) === selectedEventDate);
+    }
+
+    function loadEntriesByDate(dateKey) {
+      if (!dateKey) return;
+      const localKey = `wedding_entries_${dateKey}`;
+      const localDayList = normalizeEntries(JSON.parse(localStorage.getItem(localKey) || '[]'));
+      entries = mergeEntriesByUid(entries, localDayList);
+      renderTable();
+
+      if (fbRef) {
+        fbRef.child(`by_date/${dateKey}/entries`).once('value', snap => {
+          const cloudDayList = normalizeEntries(snap.val());
+          if (cloudDayList.length) {
+            entries = mergeEntriesByUid(entries, cloudDayList);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            localStorage.setItem(localKey, JSON.stringify(cloudDayList));
+            renderTable();
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function onDateFilterChange() {
+      const el = document.getElementById('eventDateFilter');
+      selectedEventDate = el ? el.value : '';
+      if (selectedEventDate) loadEntriesByDate(selectedEventDate);
+      renderTable();
+    }
+
+    function clearDateFilter() {
+      selectedEventDate = '';
+      const el = document.getElementById('eventDateFilter');
+      if (el) el.value = '';
+      renderTable();
     }
 
     function addQuickAmount(type, amt) {
@@ -763,7 +785,11 @@
 
     function undoLastEntry() {
       if (!entries.length) return showToast('មិនមានជួរត្រូវ Undo ទេ!');
-      const removed = entries.pop(); saveToLocal(); renderTable(); showToast(`បានដកវិញ៖ ${removed.name}`);
+      const removed = entries.pop();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      if (fbRef && removed?._uid) fbRef.child(`entries/${removed._uid}`).remove().catch(() => {});
+      renderTable();
+      showToast(`បានដកវិញ៖ ${removed.name}`);
     }
 
     function processQuickEntry() {
@@ -773,8 +799,23 @@
       const khr = idx > 0 ? parseAmt(t[idx]) : parseAmt(t[2]);
       const usd = (idx > 0 && isNum(t[idx+1])) ? parseAmt(t[idx+1]) : parseAmt(t[3]);
       const base = idx > 0 ? (isNum(t[idx+1]) ? idx+2 : idx+1) : 4;
-      entries.push({ _uid: genUid(), name, khr, usd, addr: t[base]||'', note: t[base+1]||'', other: t.slice(base+2).join(' ') });
-      saveToLocal(); renderTable(); el.value = ''; updateQuickPreview(); el.focus(); showToast(`បានបញ្ចូល៖ ${name}`);
+      const row = {
+        _uid: genUid(),
+        name,
+        khr,
+        usd,
+        addr: t[base]||'',
+        note: t[base+1]||'',
+        other: t.slice(base+2).join(' '),
+        eventDate: selectedEventDate || getCambodiaDateKey(),
+        createdAt: Date.now()
+      };
+      entries.push(row);
+      saveEntryByDate(row);
+      saveToLocal();
+      renderTable();
+      el.value = ''; updateQuickPreview(); el.focus();
+      showToast(`បានបញ្ចូល៖ ${name}`);
     }
 
     const quickInputEl = document.getElementById('quick-entry');
@@ -784,7 +825,19 @@
 
     function saveManualEntry() {
       const name = document.getElementById('f-name').value.trim(); if (!name) return showToast('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
-      entries.push({ _uid: genUid(), name, khr: parseAmt(document.getElementById('f-khr').value), usd: parseAmt(document.getElementById('f-usd').value), addr: document.getElementById('f-addr').value.trim(), note: document.getElementById('f-note').value.trim(), other: document.getElementById('f-other').value.trim() });
+      const row = {
+        _uid: genUid(),
+        name,
+        khr: parseAmt(document.getElementById('f-khr').value),
+        usd: parseAmt(document.getElementById('f-usd').value),
+        addr: document.getElementById('f-addr').value.trim(),
+        note: document.getElementById('f-note').value.trim(),
+        other: document.getElementById('f-other').value.trim(),
+        eventDate: selectedEventDate || getCambodiaDateKey(),
+        createdAt: Date.now()
+      };
+      entries.push(row);
+      saveEntryByDate(row);
       ['f-name','f-khr','f-usd','f-addr','f-note','f-other'].forEach(id => document.getElementById(id).value = '');
       saveToLocal(true); renderTable();
     }
@@ -806,136 +859,34 @@
       const i = parseInt(document.getElementById('edit-index').value, 10);
       const name = document.getElementById('e-name').value.trim();
       if (isNaN(i) || !entries[i] || !name) return showToast('សូមបញ្ចូលឈ្មោះភ្ញៀវ!');
-      entries[i] = { ...entries[i], _uid: entries[i]._uid || genUid(), name, khr: parseAmt(document.getElementById('e-khr').value), usd: parseAmt(document.getElementById('e-usd').value), addr: document.getElementById('e-addr').value.trim(), note: document.getElementById('e-note').value.trim(), other: document.getElementById('e-other').value.trim() };
+      entries[i] = {
+        ...entries[i],
+        _uid: entries[i]._uid || genUid(),
+        name,
+        khr: parseAmt(document.getElementById('e-khr').value),
+        usd: parseAmt(document.getElementById('e-usd').value),
+        addr: document.getElementById('e-addr').value.trim(),
+        note: document.getElementById('e-note').value.trim(),
+        other: document.getElementById('e-other').value.trim()
+      };
+      saveEntryByDate(entries[i]);
       saveToLocal(true); closeEditModal(); renderTable();
     }
-    function deleteRow(i) { entries.splice(i, 1); saveToLocal(); renderTable(); }
-function saveEntryByDate(row) {
-  const dateKey = row.eventDate || getCambodiaDateKey(row.createdAt || Date.now());
-  const entryData = {
-    ...row,
-    eventDate: dateKey,
-    createdAt: row.createdAt || Date.now()
-  };
-
-  // 1) រក្សាទុកក្នុង localStorage តាមថ្ងៃ ខែ ឆ្នាំ
-  const localKey = `wedding_entries_${dateKey}`;
-  const currentDayList = JSON.parse(localStorage.getItem(localKey) || '[]');
-  const idx = currentDayList.findIndex(item => item._uid === entryData._uid);
-  if (idx >= 0) currentDayList[idx] = entryData;
-  else currentDayList.push(entryData);
-  localStorage.setItem(localKey, JSON.stringify(currentDayList));
-
-  // 2) រក្សាទុកក្នុង Firebase Realtime Database តាមថ្ងៃ ខែ ឆ្នាំ
-  if (fbRef && entryData._uid) {
-    fbRef.child(`by_date/${dateKey}/entries/${entryData._uid}`).set(entryData);
-    fbRef.child(`by_date/${dateKey}/updatedAt`).set(Date.now());
-  }
-}
-    function loadEntriesByDate(dateKey) {
-  if (!dateKey) return;
-  const localKey = `wedding_entries_${dateKey}`;
-  const localDayList = JSON.parse(localStorage.getItem(localKey) || '[]');
-  entries = mergeEntriesByUid(entries, localDayList);
-  renderTable();
-
-  if (fbRef) {
-    fbRef.child(`by_date/${dateKey}/entries`).once('value', snap => {
-      const cloudDayList = normalizeEntries(snap.val());
-      if (cloudDayList.length) {
-        entries = mergeEntriesByUid(entries, cloudDayList);
-        localStorage.setItem(localKey, JSON.stringify(cloudDayList));
-        renderTable();
-      }
-    });
-  }
-}
-  let selectedEventDate = '';
-let allEntriesCache = [];
-
-function normalizeUidEntry(item) {
-  if (!item) return null;
-  return { ...item, _uid: item._uid || `${item.name || ''}_${item.createdAt || ''}` };
-}
-
-function captureAllEntries() {
-  allEntriesCache = mergeEntriesByUid(
-    allEntriesCache.map(normalizeUidEntry).filter(Boolean),
-    (entries || []).map(normalizeUidEntry).filter(Boolean)
-  );
-}
-
-function getEntryDateKey(e) {
-  if (e && e.eventDate) return String(e.eventDate).slice(0, 10);
-  if (e && e.createdAt) return getCambodiaDateKey(Number(e.createdAt));
-  return '';
-}
-
-function onDateFilterChange() {
-  captureAllEntries();
-  const el = document.getElementById('eventDateFilter');
-  selectedEventDate = el ? el.value : '';
-
-  if (!selectedEventDate) {
-    entries = [...allEntriesCache];
-    renderTable();
-    return;
-  }
-
-  const localKey = `wedding_entries_${selectedEventDate}`;
-  const localDay = JSON.parse(localStorage.getItem(localKey) || '[]');
-  const pool = mergeEntriesByUid(allEntriesCache, localDay.map(normalizeUidEntry).filter(Boolean));
-
-  entries = pool.filter(e => {
-    const rowDate = getEntryDateKey(e);
-    return rowDate === selectedEventDate || !rowDate;
-  });
-  renderTable();
-
-  if (typeof fbRef !== 'undefined' && fbRef) {
-    fbRef.child(`by_date/${selectedEventDate}/entries`).once('value', snap => {
-      const cloudDay = normalizeEntries(snap.val()).map(normalizeUidEntry).filter(Boolean);
-      if (!cloudDay.length) return;
-      allEntriesCache = mergeEntriesByUid(allEntriesCache, cloudDay);
-      entries = mergeEntriesByUid(entries, cloudDay);
+    function deleteRow(i) {
+      const removed = entries[i];
+      entries.splice(i, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      if (fbRef && removed?._uid) fbRef.child(`entries/${removed._uid}`).remove().catch(() => {});
       renderTable();
-    });
-  }
-}
+    }
 
-function clearDateFilter() {
-  captureAllEntries();
-  selectedEventDate = '';
-  const el = document.getElementById('eventDateFilter');
-  if (el) el.value = '';
-  entries = [...allEntriesCache];
-  renderTable();
-}
-function onDateFilterChange() {
-  const el = document.getElementById('eventDateFilter');
-  selectedEventDate = el ? el.value : '';
-  syncMasterEntries(entries);
-
-  if (selectedEventDate) {
-    loadEntriesByDate(selectedEventDate);
-  }
-  entries = getEntriesForSelectedDate();
-  renderTable();
-}
-
-function clearDateFilter() {
-  selectedEventDate = '';
-  const el = document.getElementById('eventDateFilter');
-  if (el) el.value = '';
-  if (masterEntries.length) {
-    entries = [...masterEntries];
-  }
-  renderTable();
-}
     function renderTable() {
+      const visible = getVisibleEntries();
       let sK = 0, sU = 0;
-      const rowsHtml = entries.map((e, i) => {
+      const rowsHtml = visible.map((e, i) => {
         sK += Number(e.khr || 0); sU += Number(e.usd || 0);
+        const realIdx = entries.findIndex(x => x._uid === e._uid);
+        const idx = realIdx >= 0 ? realIdx : i;
         return `<tr>
           <td class="text-center">${i+1}</td>
           <td><strong>${esc(e.name)}</strong></td>
@@ -945,8 +896,8 @@ function clearDateFilter() {
           <td>${esc(e.note)}</td>
           <td>${esc(e.other)}</td>
           <td class="col-act text-center no-print" style="white-space:nowrap;">
-            <button class="btn btn-gold btn-sm" type="button" onclick="openEditModal(${i})">កែ</button>
-            <button class="btn btn-danger btn-sm" type="button" onclick="deleteRow(${i})">លុប</button>
+            <button class="btn btn-gold btn-sm" type="button" onclick="openEditModal(${idx})">កែ</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="deleteRow(${idx})">លុប</button>
           </td>
         </tr>`;
       });
@@ -954,25 +905,32 @@ function clearDateFilter() {
       const blankCount = parseInt(document.getElementById('blank-rows-count')?.value || '0', 10);
       for (let b = 0; b < blankCount; b++) {
         rowsHtml.push(`<tr class="blank-row">
-          <td class="text-center">${entries.length + b + 1}</td>
+          <td class="text-center">${visible.length + b + 1}</td>
           <td></td><td></td><td></td><td></td><td></td><td></td>
           <td class="col-act no-print"></td>
         </tr>`);
       }
 
       document.getElementById('table-body').innerHTML = rowsHtml.join('');
-      document.getElementById('stat-count').textContent = `${entries.length} នាក់`;
+      document.getElementById('stat-count').textContent = `${visible.length} នាក់`;
       document.getElementById('stat-khr').textContent = `${sK.toLocaleString()} ៛`;
       document.getElementById('stat-usd').textContent = `${sU.toLocaleString()} $`;
       document.getElementById('foot-khr').textContent = `${sK.toLocaleString()} ៛`;
       document.getElementById('foot-usd').textContent = `${sU.toLocaleString()} $`;
-      document.getElementById('foot-count').textContent = `សរុបភ្ញៀវ៖ ${entries.length} នាក់`;
+      document.getElementById('foot-count').textContent = `សរុបភ្ញៀវ៖ ${visible.length} នាក់`;
+
+      const dateLabel = document.getElementById('active-date-label');
+      if (dateLabel) {
+        dateLabel.textContent = selectedEventDate
+          ? `កំពុងបង្ហាញថ្ងៃ៖ ${selectedEventDate} (សរុបទាំងអស់៖ ${entries.length} នាក់)`
+          : `កំពុងបង្ហាញទាំងអស់ (${entries.length} នាក់)`;
+      }
 
       const groom = document.getElementById('c-groom')?.value || 'សុខ ដារ៉ា';
       const bride = document.getElementById('c-bride')?.value || 'ចាន់ ធីតា';
-      const dateStr = new Date().toLocaleDateString('km-KH', { year: 'numeric', month: 'long', day: 'numeric' });
+      const dateStr = selectedEventDate || new Date().toLocaleDateString('km-KH', { year: 'numeric', month: 'long', day: 'numeric' });
       const metaEl = document.getElementById('print-meta');
-      if (metaEl) metaEl.textContent = `គូស្វាមីភរិយា៖ ${groom} & ${bride}  |  កាលបរិច្ឆេទបោះពុម្ព៖ ${dateStr}`;
+      if (metaEl) metaEl.textContent = `គូស្វាមីភរិយា៖ ${groom} & ${bride}  |  កាលបរិច្ឆេទ៖ ${dateStr}`;
     }
 
     function downloadExcelTemplate() {
@@ -980,8 +938,9 @@ function clearDateFilter() {
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'គំរូ'); XLSX.writeFile(wb, 'wedding_gifts_template.xlsx');
     }
     function exportExcel() {
-      const ws = XLSX.utils.json_to_sheet(entries.map((e,i)=>({'លេខរៀង':i+1,'ឈ្មោះភ្ញៀវ':e.name,'លុយខ្មែរ(៛)':e.khr,'លុយដុល្លារ($)':e.usd,'អាសយដ្ឋាន':e.addr,'កំណត់សម្គាល់':e.note,'ផ្សេងៗ':e.other})));
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'ចំណងដៃ'); XLSX.writeFile(wb, 'wedding_gifts.xlsx');
+      const rows = getVisibleEntries();
+      const ws = XLSX.utils.json_to_sheet(rows.map((e,i)=>({'លេខរៀង':i+1,'ឈ្មោះភ្ញៀវ':e.name,'លុយខ្មែរ(៛)':e.khr,'លុយដុល្លារ($)':e.usd,'អាសយដ្ឋាន':e.addr,'កំណត់សម្គាល់':e.note,'ផ្សេងៗ':e.other,'កាលបរិច្ឆេទ':getEntryDateKey(e)})));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'ចំណងដៃ'); XLSX.writeFile(wb, `wedding_gifts_${selectedEventDate || 'all'}.xlsx`);
     }
     function importExcel(ev) {
       const f = ev.target.files[0]; if (!f) return;
@@ -989,18 +948,22 @@ function clearDateFilter() {
         const wb = XLSX.read(new Uint8Array(e.target.result), { type:'array' });
         XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval:'' }).forEach(row => {
           const vals = Object.values(row);
-          if (vals[1]) entries.push({ _uid: genUid(), name:vals[1], khr:parseAmt(vals[2]), usd:parseAmt(vals[3]), addr:vals[4]||'', note:vals[5]||'', other:vals[6]||'' });
+          if (vals[1]) {
+            const item = { _uid: genUid(), name:vals[1], khr:parseAmt(vals[2]), usd:parseAmt(vals[3]), addr:vals[4]||'', note:vals[5]||'', other:vals[6]||'', eventDate:selectedEventDate||getCambodiaDateKey(), createdAt:Date.now() };
+            entries.push(item);
+            saveEntryByDate(item);
+          }
         });
         saveToLocal(); renderTable();
       }; r.readAsArrayBuffer(f); ev.target.value = '';
     }
     function exportWord() {
       const blob = new Blob(['\ufeff<html><meta charset="utf-8"><body>'+document.getElementById('gift-table').outerHTML+'</body></html>'], {type:'application/msword'});
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wedding_gifts.doc'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wedding_gifts_${selectedEventDate || 'all'}.doc`; a.click();
     }
     function backupJSON() {
       const blob = new Blob([JSON.stringify({ entries }, null, 2)], {type:'application/json'});
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wedding_gifts_backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wedding_gifts_${getCambodiaDateKey()}.json`; a.click();
     }
     function restoreJSON(ev) {
       const f = ev.target.files[0]; if (!f) return;
@@ -1097,7 +1060,7 @@ function clearDateFilter() {
       const room = (cfg.roomId || activeRoomId || 'wedding_room_01').replace(/[^a-zA-Z0-9_-]/g, '_');
       const base = location.href.startsWith('http')
         ? location.href.replace(/[^/]*$/, '')
-        : 'https://chinsarim934-max.github.io/wedding_angtasom_2026/';
+        : 'https://chinsarim934-max.github.io/wedding_angtasom_2027/';
       const url = `${base}guest.html?room=${encodeURIComponent(room)}`;
       document.getElementById('qr-guest-url').value = url;
       document.getElementById('qr-guest-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
@@ -1152,90 +1115,69 @@ function clearDateFilter() {
         </tr>
       `).join('');
     }
-function getCambodiaDateKey(ts = Date.now()) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Phnom_Penh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(new Date(ts));
-  const y = parts.find(p => p.type === 'year').value;
-  const m = parts.find(p => p.type === 'month').value;
-  const d = parts.find(p => p.type === 'day').value;
-  return `${y}-${m}-${d}`;
-}
-    function mergeEntriesByUid(baseList, incomingList) {
-  const map = new Map();
-  for (const item of (baseList || [])) {
-    if (item && item._uid) map.set(item._uid, item);
-  }
-  for (const item of (incomingList || [])) {
-    if (!item || !item._uid) continue;
-    const prev = map.get(item._uid);
-    map.set(item._uid, prev ? { ...prev, ...item } : item);
-  }
-  return Array.from(map.values());
-}
 
-async function approveQr(idx) {
-  const q = qrSubmissions[idx];
-  if (!q || !fbRef) return;
-
-  if (!entries.some(e => e._uid === q._uid)) {
-    entries.push({
-      _uid: q._uid,
-      name: q.name,
-      khr: q.khr,
-      usd: q.usd,
-      addr: q.addr,
-      note: q.note,
-      other: q.other || 'QR'
-    });
-  }
-
-  saveToLocal(false);
-  renderTable();
-
-  await fbRef.child(`entries/${q._uid}`).set({
-    _uid: q._uid,
-    name: q.name,
-    khr: q.khr,
-    usd: q.usd,
-    addr: q.addr,
-    note: q.note,
-    other: q.other || 'QR',
-    approvedAt: Date.now()
-  });
-  await fbRef.child('updatedAt').set(Date.now());
-  await fbRef.child(`qr_submissions/${q._key}`).remove();
-}
-
-   async function approveAllQr() {
-  if (!qrSubmissions.length || !fbRef) return;
-  const existing = new Set(entries.map(e => e._uid));
-  let added = 0;
-
-  for (const q of qrSubmissions) {
-    if (!existing.has(q._uid)) {
-      entries.push({
+    async function approveQr(idx) {
+      const q = qrSubmissions[idx];
+      if (!q || !fbRef) return;
+      const dateKey = selectedEventDate || getCambodiaDateKey();
+      const row = {
         _uid: q._uid,
         name: q.name,
         khr: q.khr,
         usd: q.usd,
         addr: q.addr,
         note: q.note,
-        other: q.other || 'QR'
-      });
-      existing.add(q._uid);
-      added++;
-    }
-    await fbRef.child(`qr_submissions/${q._key}`).remove();
-  }
+        other: q.other || 'QR',
+        eventDate: dateKey,
+        createdAt: Date.now()
+      };
+      entries = mergeEntriesByUid(entries, [row]);
+      saveEntryByDate(row);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderTable();
 
-  saveToLocal(true);
-  renderTable();
-  showToast(`បានអនុម័ត ${added} នាក់`);
-}
+      await fbRef.update({
+        [`entries/${q._uid}`]: { ...row, approvedAt: Date.now() },
+        [`by_date/${dateKey}/entries/${q._uid}`]: { ...row, approvedAt: Date.now() },
+        [`by_date/${dateKey}/updatedAt`]: Date.now(),
+        [`qr_submissions/${q._key}`]: null,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function approveAllQr() {
+      if (!qrSubmissions.length || !fbRef) return;
+      const dateKey = selectedEventDate || getCambodiaDateKey();
+      const updates = { updatedAt: Date.now(), [`by_date/${dateKey}/updatedAt`]: Date.now() };
+      let added = 0;
+
+      for (const q of qrSubmissions) {
+        const row = {
+          _uid: q._uid,
+          name: q.name,
+          khr: q.khr,
+          usd: q.usd,
+          addr: q.addr,
+          note: q.note,
+          other: q.other || 'QR',
+          eventDate: dateKey,
+          createdAt: Date.now()
+        };
+        if (!entries.some(e => e._uid === q._uid)) {
+          entries.push(row);
+          added++;
+        }
+        saveEntryByDate(row);
+        updates[`entries/${q._uid}`] = { ...row, approvedAt: Date.now() };
+        updates[`by_date/${dateKey}/entries/${q._uid}`] = { ...row, approvedAt: Date.now() };
+        updates[`qr_submissions/${q._key}`] = null;
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderTable();
+      await fbRef.update(updates);
+      showToast(`បានអនុម័ត ${added} នាក់`);
+    }
 
     async function rejectQr(idx) {
       const q = qrSubmissions[idx];
@@ -1267,9 +1209,10 @@ async function approveQr(idx) {
       st.classList.remove('connected');
 
       fbRef.on('value', snap => {
-        const val = snap.val();
-        if (val && Array.isArray(val.entries)) {
-          entries = mergeEntries(entries, val.entries);
+        const val = snap.val() || {};
+        const cloudEntries = normalizeEntries(val.entries);
+        if (cloudEntries.length) {
+          entries = mergeEntriesByUid(entries, cloudEntries);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
           renderTable();
         }
@@ -1282,7 +1225,9 @@ async function approveQr(idx) {
       });
 
       if (isManual && Array.isArray(entries) && entries.length) {
-        fbRef.set({ entries: ensureEntryIds(entries), updatedAt: Date.now() }).catch(() => {});
+        const updates = { updatedAt: Date.now() };
+        for (const e of ensureEntryIds(entries)) updates[`entries/${e._uid}`] = e;
+        fbRef.update(updates).catch(() => {});
       }
     }
 
@@ -1306,7 +1251,13 @@ async function approveQr(idx) {
 
     function syncNow() {
       if (!fbRef) return openCloudModal();
-      fbRef.set({ entries: ensureEntryIds(entries), updatedAt: Date.now() })
+      const updates = { updatedAt: Date.now() };
+      for (const e of ensureEntryIds(entries)) {
+        updates[`entries/${e._uid}`] = e;
+        const dk = getEntryDateKey(e);
+        if (dk) updates[`by_date/${dk}/entries/${e._uid}`] = e;
+      }
+      fbRef.update(updates)
         .then(() => showToast('Sync រួចរាល់!'))
         .catch(err => alert('Sync មិនបាន៖ ' + err.message));
     }
