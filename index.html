@@ -872,31 +872,42 @@
       saveEntryByDate(entries[i]);
       saveToLocal(true); closeEditModal(); renderTable();
     }
- function deleteRow(i) {
+const DELETED_UIDS_KEY = 'wedding_deleted_uids_v1';
+let deletedUids = new Set(JSON.parse(localStorage.getItem(DELETED_UIDS_KEY) || '[]'));
+
+function markUidDeleted(uid) {
+  if (!uid) return;
+  deletedUids.add(uid);
+  localStorage.setItem(DELETED_UIDS_KEY, JSON.stringify(Array.from(deletedUids)));
+}
+
+function deleteRow(i) {
   const removed = entries[i];
   if (!removed) return;
   if (!confirm(`តើលោកគ្រូចង់លុប «${removed.name || ''}» មែនទេ?`)) return;
 
   const dateKey = getEntryDateKey(removed);
-  entries.splice(i, 1);
+  const uid = removed._uid;
+  markUidDeleted(uid);
+
+  entries = entries.filter(x => x._uid !== uid);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
 
-  if (dateKey && removed._uid) {
+  if (dateKey && uid) {
     const localKey = `wedding_entries_${dateKey}`;
-    const dayList = JSON.parse(localStorage.getItem(localKey) || '[]').filter(x => x._uid !== removed._uid);
+    const dayList = JSON.parse(localStorage.getItem(localKey) || '[]').filter(x => x._uid !== uid);
     localStorage.setItem(localKey, JSON.stringify(dayList));
   }
 
   renderTable();
   showToast(`បានលុប៖ ${removed.name || ''}`);
 
-  if (fbRef && removed._uid) {
-    const updates = { [`entries/${removed._uid}`]: null, updatedAt: Date.now() };
-    if (dateKey) updates[`by_date/${dateKey}/entries/${removed._uid}`] = null;
+  if (fbRef && uid) {
+    const updates = { [`entries/${uid}`]: null, updatedAt: Date.now() };
+    if (dateKey) updates[`by_date/${dateKey}/entries/${uid}`] = null;
     fbRef.update(updates).catch(() => {});
   }
 }
-
     function renderTable() {
       const visible = getVisibleEntries();
       let sK = 0, sU = 0;
