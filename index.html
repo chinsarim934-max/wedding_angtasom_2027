@@ -732,24 +732,31 @@
     }
 
     function loadEntriesByDate(dateKey) {
-      if (!dateKey) return;
-      const localKey = `wedding_entries_${dateKey}`;
-      const localDayList = normalizeEntries(JSON.parse(localStorage.getItem(localKey) || '[]'));
-      entries = mergeEntriesByUid(entries, localDayList);
-      renderTable();
+  if (!dateKey) return;
+  const localKey = `wedding_entries_${dateKey}`;
+  const localDayList = normalizeEntries(JSON.parse(localStorage.getItem(localKey) || '[]'))
+    .filter(e => !deletedUids.has(e._uid));
 
-      if (fbRef) {
-        fbRef.child(`by_date/${dateKey}/entries`).once('value', snap => {
-          const cloudDayList = normalizeEntries(snap.val());
-          if (cloudDayList.length) {
-            entries = mergeEntriesByUid(entries, cloudDayList);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-            localStorage.setItem(localKey, JSON.stringify(cloudDayList));
-            renderTable();
-          }
-        }).catch(() => {});
-      }
-    }
+  entries = mergeEntriesByUid(
+    entries.filter(e => !deletedUids.has(e._uid)),
+    localDayList
+  );
+  renderTable();
+
+  if (fbRef) {
+    fbRef.child(`by_date/${dateKey}/entries`).once('value', snap => {
+      const cloudDayList = normalizeEntries(snap.val())
+        .filter(e => !deletedUids.has(e._uid));
+      entries = mergeEntriesByUid(
+        entries.filter(e => !deletedUids.has(e._uid)),
+        cloudDayList
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(localKey, JSON.stringify(cloudDayList));
+      renderTable();
+    }).catch(() => {});
+  }
+}
 
     function onDateFilterChange() {
       const el = document.getElementById('eventDateFilter');
